@@ -1,0 +1,52 @@
+{
+    "name": "@liveux/pos-bundle",
+    "description": "LiveUX PosBundle için Stimulus ödeme denetleyicisi, 3D Secure Modal/Iframe köprüsü ve Shadcn uyumlu stiller",
+    "version": "0.1.0",
+    "license": "MIT",
+    "private": true,
+    "type": "module",
+    "keywords": [
+        "symfony-ux",
+        "stimulus",
+        "sanal-pos",
+        "3d-secure",
+        "shadcn",
+        "tailwind",
+        "asset-mapper",
+        "liveux"
+    ],
+    "files": [
+        "controllers",
+        "styles"
+    ],
+    "main": "controllers/pos_checkout_controller.js",
+    "exports": {
+        ".": "./controllers/pos_checkout_controller.js",
+        "./package.json": "./package.json",
+        "./controllers/*": "./controllers/*",
+        "./styles/*": "./styles/*"
+    },
+    "sideEffects": [
+        "**/*.css"
+    ],
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0.0"
+    },
+    "symfony": {
+        "controllers": {
+            "pos-checkout": {
+                "main": "controllers/pos_checkout_controller.js",
+                "name": "liveux/pos-checkout",
+                "fetch": "lazy",
+                "webpackMode": "lazy",
+                "enabled": true,
+                "autoimport": {
+                    "@liveux/pos-bundle/styles/pos.css": true
+                }
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0.0"
+        }
+    }
+}

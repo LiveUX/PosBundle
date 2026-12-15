@@ -1,0 +1,62 @@
+{% trans_default_domain 'LiveUXPosBundle' %}
+<div class="liveux-pos liveux-pos--skin-shadcn">
+    <div class="liveux-pos__card">
+        <div class="liveux-pos__header">
+            <h2 class="liveux-pos__title">{{ 'admin.hesaplar.baslik'|trans }}</h2>
+            <a href="{{ path('liveux_pos_admin_hesap_yeni') }}" class="liveux-pos__submit" style="text-decoration:none;">
+                {{ 'admin.hesaplar.yeni_ekle'|trans }}
+            </a>
+        </div>
+
+        {% if hesaplar is empty %}
+            <p class="liveux-pos__note">{{ 'admin.hesaplar.bos'|trans }}</p>
+        {% else %}
+            <div style="overflow-x:auto;">
+                <table style="width:100%;border-collapse:collapse;font-size:0.875rem;">
+                    <thead>
+                        <tr style="border-bottom:1px solid var(--liveux-pos-border);text-align:left;">
+                            <th style="padding:0.5rem;">Kod</th>
+                            <th style="padding:0.5rem;">POS Adı</th>
+                            <th style="padding:0.5rem;">Sağlayıcı</th>
+                            <th style="padding:0.5rem;">Ortam</th>
+                            <th style="padding:0.5rem;">Kart Ailesi</th>
+                            <th style="padding:0.5rem;">3DS Modu</th>
+                            <th style="padding:0.5rem;">Durum</th>
+                            <th style="padding:0.5rem;text-align:right;">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for hesap in hesaplar %}
+                            <tr style="border-bottom:1px solid var(--liveux-pos-border);">
+                                <td style="padding:0.5rem;font-family:monospace;">{{ hesap.kod }}</td>
+                                <td style="padding:0.5rem;font-weight:500;">
+                                    {{ hesap.ad }}
+                                    {% if hesap.varsayilanYedek %}
+                                        <span class="liveux-pos__pill">Yedek POS</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding:0.5rem;">{{ hesap.saglayici.label }}</td>
+                                <td style="padding:0.5rem;">{{ hesap.ortam.label }}</td>
+                                <td style="padding:0.5rem;">{{ hesap.kartAilesi ? hesap.kartAilesi.label : '-' }}</td>
+                                <td style="padding:0.5rem;">{{ hesap.ucDsModu.label }}</td>
+                                <td style="padding:0.5rem;">
+                                    <span class="liveux-pos__pill {{ hesap.aktif ? 'liveux-pos__pill--free' : '' }}">
+                                        {{ hesap.aktif ? 'Aktif' : 'Pasif' }}
+                                    </span>
+                                </td>
+                                <td style="padding:0.5rem;text-align:right;white-space:nowrap;">
+                                    <a href="{{ path('liveux_pos_admin_hesap_duzenle', {id: hesap.id}) }}" class="liveux-pos__dialog-close" style="text-decoration:none;">Düzenle</a>
+                                    <a href="{{ path('liveux_pos_admin_taksitler', {id: hesap.id}) }}" class="liveux-pos__dialog-close" style="text-decoration:none;">Taksitler</a>
+                                    <form method="post" action="{{ path('liveux_pos_admin_hesap_test', {id: hesap.id}) }}" style="display:inline;">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('liveux_pos_admin_test_' ~ hesap.id) }}">
+                                        <button type="submit" class="liveux-pos__dialog-close">Bağlantıyı Test Et</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</div>

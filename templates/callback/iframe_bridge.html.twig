@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Secure Doğrulama Sonucu</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background: #f8fafc;
+            color: #0f172a;
+            padding: 1.5rem;
+            box-sizing: border-box;
+        }
+        .kutu {
+            max-width: 420px;
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .durum {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .durum--ok { color: #16a34a; }
+        .durum--hata { color: #dc2626; }
+        .mesaj {
+            font-size: 0.9rem;
+            color: #475569;
+            margin-bottom: 1rem;
+        }
+        .buton {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            background: #0f172a;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="kutu">
+        <div class="durum {{ basarili ? 'durum--ok' : 'durum--hata' }}">
+            {{ basarili ? 'Ödeme Başarıyla Tamamlandı' : 'Ödeme Tamamlanamadı' }}
+        </div>
+        <p class="mesaj">{{ mesaj }}</p>
+        {% if yonlendirmeUrl %}
+            <a class="buton" href="{{ yonlendirmeUrl }}" target="_top">Devam Et</a>
+        {% endif %}
+    </div>
+    <script>
+        (function () {
+            const payload = {
+                type: 'liveux:pos:3ds-result',
+                basarili: {{ basarili ? 'true' : 'false' }},
+                denemeId: {{ denemeId|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }},
+                siparisReferansi: {{ siparisReferansi|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }},
+                mesaj: {{ mesaj|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }},
+                yonlendirmeUrl: {{ yonlendirmeUrl|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}
+            };
+            const targetOrigin = {{ targetOrigin|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }};
+
+            if (window.parent && window.parent !== window) {
+                try {
+                    window.parent.postMessage(payload, targetOrigin);
+                    return;
+                } catch (e) {
+                    // Üst pencereye erişilemezse tam sayfa yönlendirmeye düş
+                }
+            }
+
+            if (payload.yonlendirmeUrl) {
+                window.top.location.href = payload.yonlendirmeUrl;
+            }
+        })();
+    </script>
+</body>
+</html>

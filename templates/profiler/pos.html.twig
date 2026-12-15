@@ -1,0 +1,45 @@
+{% extends '@WebProfiler/Profiler/layout.html.twig' %}
+
+{% block panel %}
+    <h2>LiveUX Sanal POS &amp; BIN Telemetrisi</h2>
+
+    <div class="metrics">
+        <div class="metric">
+            <span class="value">{{ collector.eventCount }}</span>
+            <span class="label">Toplam Hareket</span>
+        </div>
+        <div class="metric">
+            <span class="value">{{ collector.failureCount }}</span>
+            <span class="label">Başarısız</span>
+        </div>
+    </div>
+
+    {% if collector.events is empty %}
+        <div class="empty">
+            <p>Bu HTTP isteği sırasında herhangi bir Sanal POS veya BIN hareketi gerçekleşmedi.</p>
+        </div>
+    {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Saat</th>
+                    <th>Tür</th>
+                    <th>Özet</th>
+                    <th>Sonuç</th>
+                    <th>Süre</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in collector.events %}
+                    <tr>
+                        <td>{{ event.timestamp|default('-') }}</td>
+                        <td><code>{{ event.type|default('-') }}</code></td>
+                        <td>{{ event.summary|default('-') }}</td>
+                        <td>{{ event.success ? 'Başarılı' : 'Başarısız' }}</td>
+                        <td>{{ event.durationMs|default(0) }} ms</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

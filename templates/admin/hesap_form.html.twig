@@ -1,0 +1,24 @@
+{% trans_default_domain 'LiveUXPosBundle' %}
+<div class="liveux-pos liveux-pos--skin-shadcn">
+    <div class="liveux-pos__card">
+        <div class="liveux-pos__header">
+            <h2 class="liveux-pos__title">
+                {{ hesap.id ? ('POS Hesabını Düzenle: ' ~ hesap.ad) : 'Yeni Sanal POS Hesabı' }}
+            </h2>
+            <a href="{{ path('liveux_pos_admin_hesaplar') }}" class="liveux-pos__dialog-close" style="text-decoration:none;">Listeye Dön</a>
+        </div>
+
+        {% if hesap.hasKimlikBilgileri %}
+            <p class="liveux-pos__note">
+                Bu hesap için AES-256-GCM şifreli kimlik bilgileri kayıtlıdır. Değiştirmek istemediğiniz gizli alanları boş bırakın.
+            </p>
+        {% endif %}
+
+        {{ form_start(form) }}
+            {{ form_widget(form) }}
+            <div class="liveux-pos__footer">
+                <button type="submit" class="liveux-pos__submit">Kaydet</button>
+            </div>
+        {{ form_end(form) }}
+    </div>
+</div>

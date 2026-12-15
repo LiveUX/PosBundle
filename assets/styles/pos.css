@@ -1,0 +1,374 @@
+/* LiveUX PosBundle: Shadcn / Tailwind v4 uyumlu ödeme ve 3D Secure Modal stilleri */
+
+.liveux-pos [hidden] {
+    display: none !important;
+}
+
+.liveux-pos {
+    --_pos-bg: #ffffff;
+    --_pos-muted: #f4f4f5;
+    --_pos-border: #e4e4e7;
+    --_pos-input: #d4d4d8;
+    --_pos-text: #09090b;
+    --_pos-text-muted: #71717a;
+    --_pos-primary: #18181b;
+    --_pos-primary-fg: #fafafa;
+    --_pos-danger: #dc2626;
+    --_pos-success: #16a34a;
+    --_pos-radius: 0.75rem;
+
+    --liveux-pos-bg: var(--_pos-bg);
+    --liveux-pos-muted: var(--_pos-muted);
+    --liveux-pos-border: var(--_pos-border);
+    --liveux-pos-input: var(--_pos-input);
+    --liveux-pos-text: var(--_pos-text);
+    --liveux-pos-text-muted: var(--_pos-text-muted);
+    --liveux-pos-primary: var(--_pos-primary);
+    --liveux-pos-primary-fg: var(--_pos-primary-fg);
+    --liveux-pos-danger: var(--_pos-danger);
+    --liveux-pos-success: var(--_pos-success);
+    --liveux-pos-radius: var(--_pos-radius);
+
+    display: block;
+    width: 100%;
+    color: var(--liveux-pos-text);
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.liveux-pos *,
+.liveux-pos *::before,
+.liveux-pos *::after {
+    box-sizing: border-box;
+}
+
+/* Shadcn tema değişken köprüsü */
+.liveux-pos--skin-shadcn {
+    --liveux-pos-bg: var(--card, var(--background, var(--_pos-bg)));
+    --liveux-pos-muted: var(--muted, var(--_pos-muted));
+    --liveux-pos-border: var(--border, var(--_pos-border));
+    --liveux-pos-input: var(--input, var(--border, var(--_pos-input)));
+    --liveux-pos-text: var(--card-foreground, var(--foreground, var(--_pos-text)));
+    --liveux-pos-text-muted: var(--muted-foreground, var(--_pos-text-muted));
+    --liveux-pos-primary: var(--primary, var(--_pos-primary));
+    --liveux-pos-primary-fg: var(--primary-foreground, var(--_pos-primary-fg));
+    --liveux-pos-danger: var(--destructive, var(--_pos-danger));
+    --liveux-pos-radius: var(--radius, 0.75rem);
+}
+
+.dark .liveux-pos:where([data-liveux-theme="auto"]),
+.liveux-pos[data-liveux-theme="dark"] {
+    --_pos-bg: #09090b;
+    --_pos-muted: #18181b;
+    --_pos-border: #27272a;
+    --_pos-input: #3f3f46;
+    --_pos-text: #fafafa;
+    --_pos-text-muted: #a1a1aa;
+    --_pos-primary: #fafafa;
+    --_pos-primary-fg: #09090b;
+    --_pos-danger: #f87171;
+    --_pos-success: #4ade80;
+}
+
+.liveux-pos__card {
+    background: var(--liveux-pos-bg);
+    border: 1px solid var(--liveux-pos-border);
+    border-radius: var(--liveux-pos-radius);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+}
+
+.liveux-pos__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.liveux-pos__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.liveux-pos__bin-badge {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    background: var(--liveux-pos-muted);
+    color: var(--liveux-pos-text);
+    border: 1px solid var(--liveux-pos-border);
+}
+
+.liveux-pos__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0.875rem;
+}
+
+.liveux-pos__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    grid-column: span 12 / span 12;
+}
+
+.liveux-pos__field--third {
+    grid-column: span 4 / span 4;
+}
+
+.liveux-pos__label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--liveux-pos-text);
+}
+
+.liveux-pos__input {
+    width: 100%;
+    height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: calc(var(--liveux-pos-radius) * 0.75);
+    border: 1px solid var(--liveux-pos-input);
+    background: transparent;
+    color: var(--liveux-pos-text);
+    font-size: 0.9375rem;
+    font-family: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.liveux-pos__input--mono {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+}
+
+.liveux-pos__input:focus {
+    outline: none;
+    border-color: var(--liveux-pos-primary);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--liveux-pos-primary) 20%, transparent);
+}
+
+.liveux-pos__installments {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border-top: 1px solid var(--liveux-pos-border);
+    padding-top: 1rem;
+}
+
+.liveux-pos__installment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.liveux-pos__installment-option {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--liveux-pos-border);
+    border-radius: calc(var(--liveux-pos-radius) * 0.75);
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.liveux-pos__installment-option:hover {
+    background: var(--liveux-pos-muted);
+}
+
+.liveux-pos__installment-option:has(input:checked) {
+    border-color: var(--liveux-pos-primary);
+    background: var(--liveux-pos-muted);
+}
+
+.liveux-pos__installment-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-weight: 500;
+}
+
+.liveux-pos__installment-monthly {
+    color: var(--liveux-pos-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.liveux-pos__installment-total {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.liveux-pos__pill {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0.125rem 0.45rem;
+    border-radius: 9999px;
+    background: var(--liveux-pos-border);
+    color: var(--liveux-pos-text);
+}
+
+.liveux-pos__pill--free {
+    background: color-mix(in oklab, var(--liveux-pos-success) 16%, transparent);
+    color: var(--liveux-pos-success);
+}
+
+.liveux-pos__note {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--liveux-pos-text-muted);
+}
+
+.liveux-pos__error {
+    margin: 0;
+    padding: 0.625rem 0.875rem;
+    border-radius: calc(var(--liveux-pos-radius) * 0.75);
+    border: 1px solid color-mix(in oklab, var(--liveux-pos-danger) 40%, transparent);
+    background: color-mix(in oklab, var(--liveux-pos-danger) 10%, transparent);
+    color: var(--liveux-pos-danger);
+    font-size: 0.875rem;
+}
+
+.liveux-pos__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 1px solid var(--liveux-pos-border);
+    padding-top: 1rem;
+}
+
+.liveux-pos__summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.liveux-pos__summary-label {
+    font-size: 0.75rem;
+    color: var(--liveux-pos-text-muted);
+}
+
+.liveux-pos__summary-total {
+    font-size: 1.125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.liveux-pos__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.625rem;
+    padding: 0 1.25rem;
+    border: none;
+    border-radius: calc(var(--liveux-pos-radius) * 0.75);
+    background: var(--liveux-pos-primary);
+    color: var(--liveux-pos-primary-fg);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.liveux-pos__submit:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* 3D Secure Shadcn Dialog Modal */
+.liveux-pos__dialog {
+    width: min(560px, 94vw);
+    max-height: 90vh;
+    padding: 0;
+    border: 1px solid var(--liveux-pos-border);
+    border-radius: var(--liveux-pos-radius);
+    background: var(--liveux-pos-bg);
+    color: var(--liveux-pos-text);
+    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+}
+
+.liveux-pos__dialog::backdrop {
+    background: rgba(9, 9, 11, 0.65);
+    backdrop-filter: blur(4px);
+}
+
+.liveux-pos__dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--liveux-pos-border);
+}
+
+.liveux-pos__dialog-title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.liveux-pos__dialog-close {
+    border: 1px solid var(--liveux-pos-border);
+    background: transparent;
+    color: var(--liveux-pos-text);
+    border-radius: 0.5rem;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.8125rem;
+    cursor: pointer;
+}
+
+.liveux-pos__dialog-body {
+    position: relative;
+    width: 100%;
+    height: min(560px, 72vh);
+    background: #ffffff;
+}
+
+.liveux-pos__iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+.liveux-pos__dialog-loader {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--liveux-pos-bg);
+    color: var(--liveux-pos-text-muted);
+    font-size: 0.875rem;
+}
+
+.liveux-pos__fallback-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--liveux-pos-border);
+    background: var(--liveux-pos-muted);
+    font-size: 0.8125rem;
+}
+
+.liveux-pos__fallback-btn {
+    border: 1px solid var(--liveux-pos-primary);
+    background: var(--liveux-pos-primary);
+    color: var(--liveux-pos-primary-fg);
+    border-radius: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+}

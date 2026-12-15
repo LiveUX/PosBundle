@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  qa:
+    name: PHP ${{ matrix.php }} · Symfony ${{ matrix.symfony }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4']
+        symfony: ['7.4.*', '8.2.*']
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: PHP kurulumu
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, filter, json, libxml, mbstring, openssl, pdo_sqlite, simplexml
+          tools: composer:v2
+          coverage: none
+
+      - name: Node.js kurulumu
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: composer.json doğrulaması
+        run: composer validate --strict
+
+      - name: Bağımlılıkları kur
+        env:
+          SYMFONY_REQUIRE: ${{ matrix.symfony }}
+        run: |
+          php -r '
+            $data = json_decode(file_get_contents("composer.json"), true, 512, JSON_THROW_ON_ERROR);
+            $target = getenv("SYMFONY_REQUIRE");
+            foreach (["require", "require-dev"] as $section) {
+              foreach ($data[$section] as $pkg => $ver) {
+                if (str_starts_with($pkg, "symfony/") && $ver === "^7.4|^8.0") {
+                  $data[$section][$pkg] = $target;
+                }
+              }
+            }
+            file_put_contents("composer.json", json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+          '
+          composer update --prefer-dist --no-interaction --no-progress
+
+      - name: Kod biçimi kontrolü (PHP-CS-Fixer)
+        run: composer cs:check
+
+      - name: Statik analiz (PHPStan Seviye 10)
+        run: composer stan
+
+      - name: Birim testleri (PHPUnit)
+        run: composer test
+
+      - name: Stimulus sözdizimi ve JS testleri
+        run: |
+          node --check assets/controllers/pos_checkout_controller.js
+          composer test:js

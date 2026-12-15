@@ -1,0 +1,130 @@
+{
+    "name": "liveux/pos-bundle",
+    "description": "Symfony 8.2+ ve PHP 8.4+ için %0 aracı komisyonlu doğrudan Türkiye banka Sanal POS, akıllı BIN yönlendirme, taksit/vade farkı, ticari kart, 3D Secure Modal/Fallback ve tek tıkla iptal/iade paketi.",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "homepage": "https://github.com/LiveUX/PosBundle",
+    "support": {
+        "issues": "https://github.com/LiveUX/PosBundle/issues",
+        "source": "https://github.com/LiveUX/PosBundle"
+    },
+    "authors": [
+        {
+            "name": "LiveUX Katkıcıları",
+            "homepage": "https://github.com/LiveUX"
+        }
+    ],
+    "keywords": [
+        "symfony",
+        "symfony-bundle",
+        "sanal-pos",
+        "turkiye-pos",
+        "3d-secure",
+        "bin-sorgulama",
+        "taksit",
+        "garanti-gvps",
+        "posnet",
+        "est-v3",
+        "vakifbank-vpos",
+        "kuveytturk",
+        "denizbank-intervpos",
+        "stimulus",
+        "shadcn",
+        "asset-mapper",
+        "liveux"
+    ],
+    "require": {
+        "php": ">=8.4",
+        "ext-dom": "*",
+        "ext-filter": "*",
+        "ext-json": "*",
+        "ext-libxml": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-simplexml": "*",
+        "doctrine/dbal": "^4.0",
+        "doctrine/orm": "^3.8",
+        "mews/pos": "^2.0",
+        "nyholm/psr7": "^1.8",
+        "psr/cache": "^3.0",
+        "psr/clock": "^1.0",
+        "psr/http-client": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/config": "^7.4|^8.0",
+        "symfony/dependency-injection": "^7.4|^8.0",
+        "symfony/event-dispatcher": "^7.4|^8.0",
+        "symfony/form": "^7.4|^8.0",
+        "symfony/framework-bundle": "^7.4|^8.0",
+        "symfony/http-client": "^7.4|^8.0",
+        "symfony/http-foundation": "^7.4|^8.0",
+        "symfony/http-kernel": "^7.4|^8.0",
+        "symfony/lock": "^7.4|^8.0",
+        "symfony/options-resolver": "^7.4|^8.0",
+        "symfony/routing": "^7.4|^8.0",
+        "symfony/security-core": "^7.4|^8.0",
+        "symfony/security-csrf": "^7.4|^8.0",
+        "symfony/serializer": "^7.4|^8.0",
+        "symfony/stimulus-bundle": "^2.20|^3.0",
+        "symfony/translation-contracts": "^3.5",
+        "symfony/twig-bundle": "^7.4|^8.0",
+        "symfony/uid": "^7.4|^8.0",
+        "symfony/ux-twig-component": "^2.20|^3.0",
+        "symfony/validator": "^7.4|^8.0"
+    },
+    "suggest": {
+        "doctrine/doctrine-bundle": "Doctrine ORM varlık eşlemeleri ve migration desteği için gereklidir",
+        "symfony/asset-mapper": "Stimulus denetleyicisi ve Shadcn CSS dosyalarının derlemesiz sunumu için önerilir",
+        "symfony/clock": "Deterministik gün sonu (Void/Refund) ve süre aşımı testleri için önerilir",
+        "symfony/console": "liveux:pos:doctor, bin-sync, test-connection ve expire-attempts CLI komutları için önerilir",
+        "symfony/rate-limiter": "BIN sorgulama ve ödeme başlatma uç noktalarını hız sınırlandırmak için önerilir",
+        "symfony/security-bundle": "Opsiyonel Admin Paneli rotalarında rol bazlı yetkilendirme için önerilir",
+        "symfony/translation": "Yerleşik Türkçe arayüz ve hata mesajları için önerilir",
+        "symfony/web-profiler-bundle": "Symfony Debug Toolbar ve LiveUX Profiler Hub POS paneli için isteğe bağlıdır"
+    },
+    "require-dev": {
+        "doctrine/doctrine-bundle": "^2.13|^3.0",
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^11.0|^12.0|^13.0",
+        "symfony/asset-mapper": "^7.4|^8.0",
+        "symfony/cache": "^7.4|^8.0",
+        "symfony/clock": "^7.4|^8.0",
+        "symfony/console": "^7.4|^8.0",
+        "symfony/rate-limiter": "^7.4|^8.0",
+        "symfony/security-bundle": "^7.4|^8.0",
+        "symfony/translation": "^7.4|^8.0",
+        "symfony/web-profiler-bundle": "^7.4|^8.0",
+        "symfony/yaml": "^7.4|^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "LiveUX\\PosBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "LiveUX\\PosBundle\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:js": "node --test tests/Js/pos_checkout_controller_test.mjs",
+        "stan": "phpstan analyse --configuration=phpstan.dist.neon --memory-limit=512M",
+        "cs:check": "php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.dist.php",
+        "cs:fix": "php-cs-fixer fix --config=.php-cs-fixer.dist.php",
+        "qa": [
+            "@composer validate --strict",
+            "@cs:check",
+            "@stan",
+            "@test",
+            "@test:js"
+        ]
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": true
+        },
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}

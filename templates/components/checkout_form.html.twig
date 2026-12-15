@@ -1,0 +1,200 @@
+{% trans_default_domain 'LiveUXPosBundle' %}
+{% set skin = this.resolvedSkin %}
+{% set theme = this.resolvedTheme %}
+{% set currency = this.resolvedCurrency %}
+{% set rootClasses = skin == 'unstyled'
+    ? this.class
+    : ('liveux-pos liveux-pos--skin-' ~ skin ~ (this.class ? ' ' ~ this.class : ''))
+%}
+
+<div
+    class="{{ rootClasses|trim }}"
+    data-liveux-theme="{{ theme }}"
+    data-controller="liveux--pos-checkout"
+    data-liveux--pos-checkout-bin-url-value="{{ this.binLookupUrl }}"
+    data-liveux--pos-checkout-initiate-url-value="{{ this.initiateUrl }}"
+    data-liveux--pos-checkout-order-ref-value="{{ this.siparisReferansi }}"
+    data-liveux--pos-checkout-amount-minor-value="{{ this.tutarKurus }}"
+    data-liveux--pos-checkout-currency-value="{{ currency.value }}"
+    data-liveux--pos-checkout-currency-symbol-value="{{ currency.symbol }}"
+    data-liveux--pos-checkout-pos-code-value="{{ this.posKodu|default('') }}"
+    data-liveux--pos-checkout-csrf-token-value="{{ this.csrfToken }}"
+    data-liveux--pos-checkout-mobile-breakpoint-value="{{ this.mobileBreakpointPx }}"
+    data-liveux--pos-checkout-iframe-timeout-value="{{ this.iframeTimeoutMs }}"
+>
+    <form
+        class="liveux-pos__card"
+        data-liveux--pos-checkout-target="form"
+        data-action="submit->liveux--pos-checkout#submit"
+        autocomplete="on"
+        novalidate
+    >
+        <div class="liveux-pos__header">
+            <h3 class="liveux-pos__title">{{ 'odeme.baslik'|trans }}</h3>
+            <span
+                class="liveux-pos__bin-badge"
+                data-liveux--pos-checkout-target="binBadge"
+                hidden
+            ></span>
+        </div>
+
+        <div class="liveux-pos__grid">
+            <div class="liveux-pos__field">
+                <label class="liveux-pos__label" for="liveux-pos-holder">{{ 'odeme.kart_sahibi'|trans }}</label>
+                <input
+                    id="liveux-pos-holder"
+                    type="text"
+                    class="liveux-pos__input"
+                    autocomplete="cc-name"
+                    placeholder="AD SOYAD"
+                    required
+                    data-liveux--pos-checkout-target="holderName"
+                />
+            </div>
+
+            <div class="liveux-pos__field">
+                <label class="liveux-pos__label" for="liveux-pos-number">{{ 'odeme.kart_numarasi'|trans }}</label>
+                <input
+                    id="liveux-pos-number"
+                    type="text"
+                    inputmode="numeric"
+                    class="liveux-pos__input liveux-pos__input--mono"
+                    autocomplete="cc-number"
+                    placeholder="0000 0000 0000 0000"
+                    maxlength="23"
+                    required
+                    data-liveux--pos-checkout-target="cardNumber"
+                    data-action="input->liveux--pos-checkout#onCardInput"
+                />
+            </div>
+
+            <div class="liveux-pos__field liveux-pos__field--third">
+                <label class="liveux-pos__label" for="liveux-pos-month">{{ 'odeme.son_kullanma_ay'|trans }}</label>
+                <input
+                    id="liveux-pos-month"
+                    type="text"
+                    inputmode="numeric"
+                    class="liveux-pos__input liveux-pos__input--mono"
+                    autocomplete="cc-exp-month"
+                    placeholder="AA"
+                    maxlength="2"
+                    required
+                    data-liveux--pos-checkout-target="expireMonth"
+                />
+            </div>
+
+            <div class="liveux-pos__field liveux-pos__field--third">
+                <label class="liveux-pos__label" for="liveux-pos-year">{{ 'odeme.son_kullanma_yil'|trans }}</label>
+                <input
+                    id="liveux-pos-year"
+                    type="text"
+                    inputmode="numeric"
+                    class="liveux-pos__input liveux-pos__input--mono"
+                    autocomplete="cc-exp-year"
+                    placeholder="YY"
+                    maxlength="4"
+                    required
+                    data-liveux--pos-checkout-target="expireYear"
+                />
+            </div>
+
+            <div class="liveux-pos__field liveux-pos__field--third">
+                <label class="liveux-pos__label" for="liveux-pos-cvv">{{ 'odeme.cvv'|trans }}</label>
+                <input
+                    id="liveux-pos-cvv"
+                    type="password"
+                    inputmode="numeric"
+                    class="liveux-pos__input liveux-pos__input--mono"
+                    autocomplete="cc-csc"
+                    placeholder="***"
+                    maxlength="4"
+                    required
+                    data-liveux--pos-checkout-target="cvv"
+                />
+            </div>
+        </div>
+
+        <div
+            class="liveux-pos__installments"
+            data-liveux--pos-checkout-target="installmentContainer"
+            hidden
+        >
+            <span class="liveux-pos__label">{{ 'odeme.taksit_secenekleri'|trans }}</span>
+            <div
+                class="liveux-pos__installment-list"
+                data-liveux--pos-checkout-target="installmentList"
+            ></div>
+            <p
+                class="liveux-pos__note"
+                data-liveux--pos-checkout-target="installmentNote"
+                hidden
+            ></p>
+        </div>
+
+        <p
+            class="liveux-pos__error"
+            role="alert"
+            data-liveux--pos-checkout-target="errorBox"
+            hidden
+        ></p>
+
+        <div class="liveux-pos__footer">
+            <div class="liveux-pos__summary">
+                <span class="liveux-pos__summary-label">{{ 'odeme.odenecek_tutar'|trans }}</span>
+                <span class="liveux-pos__summary-total" data-liveux--pos-checkout-target="summaryTotal">
+                    {{ this.tutarKurus|pos_tutar(currency) }}
+                </span>
+            </div>
+
+            <button
+                type="submit"
+                class="liveux-pos__submit"
+                data-liveux--pos-checkout-target="submitButton"
+            >
+                {{ this.butonMetni }}
+            </button>
+        </div>
+    </form>
+
+    <dialog
+        class="liveux-pos__dialog"
+        data-liveux--pos-checkout-target="modal"
+        aria-label="{{ 'uc_ds.modal_baslik'|trans }}"
+    >
+        <div class="liveux-pos__dialog-header">
+            <h4 class="liveux-pos__dialog-title">{{ 'uc_ds.modal_baslik'|trans }}</h4>
+            <button
+                type="button"
+                class="liveux-pos__dialog-close"
+                data-action="click->liveux--pos-checkout#cancelModal"
+            >
+                {{ 'uc_ds.iptal'|trans }}
+            </button>
+        </div>
+
+        <div class="liveux-pos__dialog-body">
+            <div class="liveux-pos__dialog-loader" data-liveux--pos-checkout-target="modalLoader">
+                {{ 'uc_ds.yukleniyor'|trans }}
+            </div>
+            <iframe
+                name="pos_3ds_frame"
+                class="liveux-pos__iframe"
+                title="{{ 'uc_ds.modal_baslik'|trans }}"
+                sandbox="allow-forms allow-scripts allow-same-origin allow-top-navigation-by-user-activation"
+                data-liveux--pos-checkout-target="iframe"
+                data-action="load->liveux--pos-checkout#onIframeLoad"
+            ></iframe>
+        </div>
+
+        <div class="liveux-pos__fallback-banner" data-liveux--pos-checkout-target="fallbackBanner" hidden>
+            <span>{{ 'uc_ds.fallback_aciklama'|trans }}</span>
+            <button
+                type="button"
+                class="liveux-pos__fallback-btn"
+                data-action="click->liveux--pos-checkout#continueFullPage"
+            >
+                {{ 'uc_ds.tam_sayfada_devam'|trans }}
+            </button>
+        </div>
+    </dialog>
+</div>

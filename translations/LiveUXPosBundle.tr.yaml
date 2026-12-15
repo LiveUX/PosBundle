@@ -1,0 +1,25 @@
+odeme:
+    baslik: 'Kart ile Güvenli Ödeme'
+    kart_sahibi: 'Kart Üzerindeki Ad Soyad'
+    kart_numarasi: 'Kart Numarası'
+    son_kullanma_ay: 'Ay (AA)'
+    son_kullanma_yil: 'Yıl (YY)'
+    cvv: 'Güvenlik Kodu (CVV)'
+    taksit_secenekleri: 'Taksit Seçenekleri'
+    odenecek_tutar: 'Ödenecek Toplam Tutar'
+    tek_cekim: 'Tek Çekim'
+    vade_farksiz: 'Vade Farksız'
+    ticari_kart: 'Ticari Kart'
+
+uc_ds:
+    modal_baslik: '3D Secure Banka Doğrulaması'
+    iptal: 'Vazgeç'
+    yukleniyor: 'Banka 3D Secure doğrulama ekranı yükleniyor...'
+    fallback_aciklama: 'Banka ekranı pencere içinde açılmadıysa tam sayfada devam edebilirsiniz.'
+    tam_sayfada_devam: 'Tam Sayfada Devam Et'
+
+admin:
+    hesaplar:
+        baslik: 'Sanal POS Hesapları'
+        yeni_ekle: 'Yeni POS Ekle'
+        bos: 'Henüz tanımlı bir Sanal POS hesabı bulunmamaktadır.'

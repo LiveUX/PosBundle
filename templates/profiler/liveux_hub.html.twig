@@ -1,0 +1,83 @@
+{% extends '@WebProfiler/Profiler/layout.html.twig' %}
+
+{% block liveux_hub_svg %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>{% endblock %}
+
+{% block toolbar %}
+    {% set active_panels = [] %}
+    {% set has_error = false %}
+    {% set has_warning = false %}
+    {% set has_success = false %}
+
+    {% if profile is defined and profile %}
+        {% for panel_meta in collector.panels %}
+            {% if profile.hasCollector(panel_meta.id) %}
+                {% set sub_collector = profile.getCollector(panel_meta.id) %}
+                {% set summary = collector.summarize(sub_collector, panel_meta.label) %}
+                {% if summary.status == 'error' %}{% set has_error = true %}{% endif %}
+                {% if summary.status == 'warning' %}{% set has_warning = true %}{% endif %}
+                {% if summary.status == 'success' %}{% set has_success = true %}{% endif %}
+                {% set active_panels = active_panels|merge([{ panel: panel_meta, collector: sub_collector, summary: summary }]) %}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    {% set status_color = has_error ? 'red' : (has_warning ? 'yellow' : (has_success ? 'green' : '')) %}
+
+    {% set icon %}
+        {{ block('liveux_hub_svg') }}
+        <span class="sf-toolbar-value">{{ active_panels|length }}</span>
+        <span class="sf-toolbar-label">LiveUX</span>
+    {% endset %}
+
+    {% set text %}
+        <div class="sf-toolbar-info-piece">
+            <b>LiveUX Ekosistemi</b>
+            <span class="sf-toolbar-status">{{ active_panels|length }} paket</span>
+        </div>
+
+        {% for item in active_panels %}
+            <div class="sf-toolbar-info-group">
+                <div class="sf-toolbar-info-piece">
+                    <b>{{ item.summary.label }}</b>
+                    <span class="sf-toolbar-status">{{ item.summary.badge|default('Hazır') }}</span>
+                </div>
+                {% for metric in item.summary.metrics %}
+                    <div class="sf-toolbar-info-piece">
+                        <b>{{ metric.label }}</b>
+                        <span>{{ metric.value }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    {% endset %}
+
+    {{ include('@WebProfiler/Profiler/toolbar_item.html.twig', { link: profiler_url|default(false), status: status_color }) }}
+{% endblock %}
+
+{% block menu %}
+    <span class="label">
+        <span class="icon">{{ block('liveux_hub_svg') }}</span>
+        <strong>LiveUX</strong>
+        <span class="count"><span>{{ collector.panels|length }}</span></span>
+    </span>
+{% endblock %}
+
+{% block panel %}
+    <h2>LiveUX Ekosistemi</h2>
+    <div class="sf-tabs">
+        {% for panel_meta in collector.panels %}
+            {% if profile is defined and profile and profile.hasCollector(panel_meta.id) %}
+                {% set sub_collector = profile.getCollector(panel_meta.id) %}
+                {% set summary = collector.summarize(sub_collector, panel_meta.label) %}
+                <div class="tab {{ loop.first ? 'active' : '' }}">
+                    <h3 class="tab-title">{{ summary.label }}</h3>
+                    <div class="tab-content">
+                        {% with { collector: sub_collector } %}
+                            {{ block('panel', panel_meta.template) }}
+                        {% endwith %}
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+{% endblock %}
