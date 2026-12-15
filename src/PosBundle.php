@@ -376,14 +376,7 @@ final class PosBundle extends AbstractBundle
             return;
         }
 
-        $autoMapping = true;
-        foreach ($builder->getExtensionConfig($this->extensionAlias) as $extCfg) {
-            if (is_array($extCfg) && is_array($extCfg['doctrine'] ?? null) && array_key_exists('auto_mapping', $extCfg['doctrine'])) {
-                $autoMapping = (bool) $extCfg['doctrine']['auto_mapping'];
-            }
-        }
-
-        if (!$autoMapping) {
+        if (!$this->isDoctrineAutoMappingEnabled($builder->getExtensionConfig($this->extensionAlias))) {
             return;
         }
 
@@ -400,5 +393,20 @@ final class PosBundle extends AbstractBundle
                 ],
             ],
         ]);
+    }
+
+    /**
+     * @param array<mixed> $extensionConfigs
+     */
+    private function isDoctrineAutoMappingEnabled(array $extensionConfigs): bool
+    {
+        $autoMapping = true;
+        foreach ($extensionConfigs as $extCfg) {
+            if (is_array($extCfg) && is_array($extCfg['doctrine'] ?? null) && array_key_exists('auto_mapping', $extCfg['doctrine'])) {
+                $autoMapping = (bool) $extCfg['doctrine']['auto_mapping'];
+            }
+        }
+
+        return $autoMapping;
     }
 }

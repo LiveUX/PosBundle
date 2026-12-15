@@ -49,6 +49,9 @@ final class PosBundleCompilationTest extends TestCase
         $bundle = new PosBundle();
         $container = new ContainerBuilder(new ParameterBag([
             'kernel.debug' => false,
+            'kernel.environment' => 'test',
+            'kernel.build_dir' => sys_get_temp_dir(),
+            'kernel.cache_dir' => sys_get_temp_dir(),
             'kernel.secret' => 'symfony-test-secret-anahtari-2026',
             'kernel.project_dir' => \dirname(__DIR__, 2),
             'kernel.bundles' => ['PosBundle' => PosBundle::class],
