@@ -28,6 +28,11 @@ final readonly class OrderContext
         public ?string $failReturnUrl = null,
         public array $basketItems = [],
         public array $metadata = [],
+        public ?string $customerCity = null,
+        public ?string $customerState = null,
+        public ?string $customerZipCode = null,
+        public string $customerCountryNumeric = '792',
+        public ?string $customerIdentityNumber = null,
     ) {
         if (trim($orderReference) === '') {
             throw new \InvalidArgumentException('Sipariş referansı boş olamaz.');

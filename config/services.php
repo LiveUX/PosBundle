@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use LiveUX\PosBundle\Contract\CredentialEncryptorInterface;
+use LiveUX\PosBundle\Contract\OrderPayableCheckerInterface;
 use LiveUX\PosBundle\Controller\Admin\PosHesapAdminController;
 use LiveUX\PosBundle\Controller\Admin\PosIslemAdminController;
 use LiveUX\PosBundle\Controller\Admin\PosTaksitAdminController;
 use LiveUX\PosBundle\Controller\BinLookupController;
 use LiveUX\PosBundle\Controller\PaymentInitiateController;
+use LiveUX\PosBundle\Controller\PayTrWebhookController;
 use LiveUX\PosBundle\Controller\ThreeDsCallbackController;
 use LiveUX\PosBundle\DependencyInjection\Compiler\PosGatewayAdapterPass;
 use LiveUX\PosBundle\Form\BinKayitType;
@@ -139,6 +141,7 @@ return static function (ContainerConfigurator $container): void {
             '$ephemeralCardVault' => service(EphemeralCardVault::class),
             '$clock' => service(ClockInterface::class)->nullOnInvalid(),
             '$attemptTtlSeconds' => 900,
+            '$orderPayableChecker' => service(OrderPayableCheckerInterface::class)->nullOnInvalid(),
         ]);
 
     $services->set(PosTransactionManager::class)
@@ -171,6 +174,10 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
 
     $services->set(ThreeDsCallbackController::class)
+        ->autowire()
+        ->tag('controller.service_arguments');
+
+    $services->set(PayTrWebhookController::class)
         ->autowire()
         ->tag('controller.service_arguments');
 

@@ -63,24 +63,30 @@ final readonly class PosHesapAdminController
             throw new NotFoundHttpException('POS hesabı bulunamadı.');
         }
 
+        $eskiKod = $hesap->getId() !== null ? $hesap->getKod() : null;
         $form = $this->formFactory->create(PosHesapType::class, $hesap);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $incoming = new PosCredentials(
-                merchantId: self::nullableString($form->get('merchantId')->getData()),
-                terminalId: self::nullableString($form->get('terminalId')->getData()),
-                username: self::nullableString($form->get('username')->getData()),
-                password: self::nullableString($form->get('password')->getData()),
-                storeKey: self::nullableString($form->get('storeKey')->getData()),
-                refundUsername: self::nullableString($form->get('refundUsername')->getData()),
-                refundPassword: self::nullableString($form->get('refundPassword')->getData()),
-            );
+            $mevcutAyniKod = $this->repository->findByKod($hesap->getKod());
+            if ($mevcutAyniKod instanceof PosHesap && $mevcutAyniKod->getId() !== $hesap->getId()) {
+                $form->get('kod')->addError(new \Symfony\Component\Form\FormError('Bu hesap kodu başka bir Sanal POS hesabında zaten kullanılıyor.'));
+            } else {
+                $incoming = new PosCredentials(
+                    merchantId: self::nullableString($form->get('merchantId')->getData()),
+                    terminalId: self::nullableString($form->get('terminalId')->getData()),
+                    username: self::nullableString($form->get('username')->getData()),
+                    password: self::nullableString($form->get('password')->getData()),
+                    storeKey: self::nullableString($form->get('storeKey')->getData()),
+                    refundUsername: self::nullableString($form->get('refundUsername')->getData()),
+                    refundPassword: self::nullableString($form->get('refundPassword')->getData()),
+                );
 
-            $hesap->setKimlikBilgileriSifreli($this->credentialManager->mergeAndEncrypt($hesap, $incoming));
-            $this->repository->save($hesap);
+                $hesap->setKimlikBilgileriSifreli($this->credentialManager->mergeAndEncrypt($hesap, $incoming, $eskiKod));
+                $this->repository->save($hesap);
 
-            return new RedirectResponse($this->urlGenerator->generate('liveux_pos_admin_hesaplar'));
+                return new RedirectResponse($this->urlGenerator->generate('liveux_pos_admin_hesaplar'));
+            }
         }
 
         return new Response($this->twig->render('@LiveUXPos/admin/hesap_form.html.twig', [

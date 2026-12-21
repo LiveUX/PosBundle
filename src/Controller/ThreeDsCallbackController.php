@@ -52,7 +52,10 @@ final readonly class ThreeDsCallbackController
                     'targetOrigin' => $request->getSchemeAndHttpHost(),
                 ]),
                 Response::HTTP_FORBIDDEN,
-                ['Content-Type' => 'text/html; charset=UTF-8'],
+                [
+                    'Content-Type' => 'text/html; charset=UTF-8',
+                    'X-Frame-Options' => 'SAMEORIGIN',
+                ],
             );
         }
 
@@ -76,6 +79,7 @@ final readonly class ThreeDsCallbackController
         return new Response($html, Response::HTTP_OK, [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Cache-Control' => 'no-store, no-cache, must-revalidate',
+            'X-Frame-Options' => 'SAMEORIGIN',
         ]);
     }
 

@@ -60,7 +60,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
  */
 final class PosBundle extends AbstractBundle
 {
-    public const string VERSION = '0.1.0';
+    public const string VERSION = '0.1.1';
 
     protected string $extensionAlias = Configuration::ALIAS;
 
@@ -193,6 +193,9 @@ final class PosBundle extends AbstractBundle
             : null;
         if ($orderContextProviderId !== null) {
             $services->alias(OrderContextProviderInterface::class, $orderContextProviderId);
+            if (is_a($orderContextProviderId, Contract\OrderPayableCheckerInterface::class, true)) {
+                $services->alias(Contract\OrderPayableCheckerInterface::class, $orderContextProviderId);
+            }
         }
 
         $services->get(BinLookupController::class)
@@ -240,14 +243,14 @@ final class PosBundle extends AbstractBundle
         $builder->registerForAutoconfiguration(BinProviderInterface::class)
             ->addTag('liveux_pos.bin_provider');
 
-        $this->registerOptionalConsoleCommands($container, $intermediariesCfg);
+        $this->registerOptionalConsoleCommands($container, $intermediariesCfg, $lockServiceRef);
         $this->registerOptionalProfiler($container, $builder);
     }
 
     /**
      * @param array<mixed, mixed> $intermediariesCfg
      */
-    private function registerOptionalConsoleCommands(ContainerConfigurator $container, array $intermediariesCfg): void
+    private function registerOptionalConsoleCommands(ContainerConfigurator $container, array $intermediariesCfg, mixed $lockServiceRef = null): void
     {
         if (!class_exists(Command::class)) {
             return;
@@ -269,6 +272,7 @@ final class PosBundle extends AbstractBundle
 
         $services->set(ExpireAttemptsCommand::class)
             ->autowire()
+            ->arg('$lockFactory', $lockServiceRef)
             ->tag('console.command');
     }
 
@@ -388,7 +392,6 @@ final class PosBundle extends AbstractBundle
                         'is_bundle' => false,
                         'dir' => $this->getPath() . '/src/Entity',
                         'prefix' => 'LiveUX\PosBundle\Entity',
-                        'alias' => 'LiveUXPos',
                     ],
                 ],
             ],

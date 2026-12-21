@@ -10,6 +10,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
@@ -31,7 +32,9 @@ final class TestConnectionCommand extends Command
 
     protected function configure(): void
     {
-        $this->addArgument('kod', InputArgument::REQUIRED, 'Test edilecek POS hesabının kodu (ör. garanti-bonus)');
+        $this
+            ->addArgument('kod', InputArgument::REQUIRED, 'Test edilecek POS hesabının kodu (ör. garanti-bonus)')
+            ->addOption('canli', null, InputOption::VALUE_NONE, 'Banka sorgu uç noktasına salt okunur kimlik/imza testi isteği gönderir (kart çekimi yapmaz).');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -39,6 +42,7 @@ final class TestConnectionCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $rawKod = $input->getArgument('kod');
         $kod = is_string($rawKod) ? trim($rawKod) : '';
+        $liveCheck = (bool) $input->getOption('canli');
 
         $account = $this->accountProvider->getAccountByCode($kod);
         if ($account === null) {
@@ -47,7 +51,7 @@ final class TestConnectionCommand extends Command
             return Command::FAILURE;
         }
 
-        $sonuc = $this->tester->test($account);
+        $sonuc = $this->tester->test($account, null, $liveCheck);
         if (!$sonuc['basarili']) {
             $io->error($sonuc['mesaj']);
 

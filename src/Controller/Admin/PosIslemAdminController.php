@@ -67,7 +67,16 @@ final readonly class PosIslemAdminController
 
         $mod = (string) $request->request->get('mod', 'auto');
         $rawKurus = $request->request->get('tutar_kurus');
-        $tutarKurus = is_numeric($rawKurus) && (int) $rawKurus > 0 ? (int) $rawKurus : null;
+        $tutarKurus = null;
+        if ($rawKurus !== null && trim((string) $rawKurus) !== '') {
+            $temizKurus = trim((string) $rawKurus);
+            if (!ctype_digit($temizKurus) || (int) $temizKurus <= 0) {
+                $this->flash($request, 'error', 'Geçersiz kısmi iade tutarı: yalnızca pozitif tam sayı kuruş değeri (ör. 15000 = 150,00 TL) giriniz.');
+
+                return new RedirectResponse($this->urlGenerator->generate('liveux_pos_admin_islemler'));
+            }
+            $tutarKurus = (int) $temizKurus;
+        }
         $neden = trim((string) $request->request->get('neden', '')) ?: null;
         $ip = $request->getClientIp() ?? '127.0.0.1';
 

@@ -25,14 +25,15 @@ final readonly class PosCredentialManager
         return $this->encryptor->encrypt($json, $this->aadForCode($hesap->getKod()));
     }
 
-    public function decryptForAccount(PosHesap $hesap): PosCredentials
+    public function decryptForAccount(PosHesap $hesap, ?string $accountCodeOverride = null): PosCredentials
     {
         $encrypted = $hesap->getKimlikBilgileriSifreli();
         if ($encrypted === null || $encrypted === '') {
             return new PosCredentials();
         }
 
-        $json = $this->encryptor->decrypt($encrypted, $this->aadForCode($hesap->getKod()));
+        $aadKod = $accountCodeOverride !== null && trim($accountCodeOverride) !== '' ? $accountCodeOverride : $hesap->getKod();
+        $json = $this->encryptor->decrypt($encrypted, $this->aadForCode($aadKod));
         $decoded = json_decode($json, true, 16, \JSON_THROW_ON_ERROR);
         if (!is_array($decoded)) {
             return new PosCredentials();
@@ -55,8 +56,9 @@ final readonly class PosCredentialManager
         PosHesap $hesap,
         #[\SensitiveParameter]
         PosCredentials $incoming,
+        ?string $previousAccountCode = null,
     ): string {
-        $existing = $hesap->hasKimlikBilgileri() ? $this->decryptForAccount($hesap) : new PosCredentials();
+        $existing = $hesap->hasKimlikBilgileri() ? $this->decryptForAccount($hesap, $previousAccountCode) : new PosCredentials();
 
         $merged = new PosCredentials(
             merchantId: $incoming->merchantId ?? $existing->merchantId,

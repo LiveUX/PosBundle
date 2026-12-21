@@ -98,9 +98,9 @@ final class Configuration implements ConfigurationInterface
             ->max(3600)
             ->info('3D Secure ödeme denemesinin geçerlilik süresi (saniye).');
         $threeDs->integerNode('ephemeral_card_ttl')
-            ->defaultValue(300)
+            ->defaultValue(960)
             ->min(60)
-            ->max(900)
+            ->max(3660)
             ->info('PayFlex V4 için uçucu şifreli önbellek kart kasası ömrü (saniye).');
         $threeDs->integerNode('mobile_breakpoint_px')
             ->defaultValue(640)

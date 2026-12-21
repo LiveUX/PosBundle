@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use LiveUX\PosBundle\Controller\BinLookupController;
 use LiveUX\PosBundle\Controller\PaymentInitiateController;
+use LiveUX\PosBundle\Controller\PayTrWebhookController;
 use LiveUX\PosBundle\Controller\ThreeDsCallbackController;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
@@ -26,5 +27,10 @@ return static function (RoutingConfigurator $routes): void {
             'imza' => '[0-9a-fA-F]{64}',
         ])
         ->methods(['POST', 'GET'])
+        ->stateless();
+
+    $routes->add('liveux_pos_paytr_webhook', '/webhook/paytr')
+        ->controller(PayTrWebhookController::class)
+        ->methods(['POST'])
         ->stateless();
 };

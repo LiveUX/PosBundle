@@ -6,6 +6,7 @@ namespace LiveUX\PosBundle\Service;
 
 use LiveUX\PosBundle\Contract\PosAccountProviderInterface;
 use LiveUX\PosBundle\Entity\OdemeDeneme;
+use LiveUX\PosBundle\Enum\PosProvider;
 use LiveUX\PosBundle\Enum\RefundType;
 use LiveUX\PosBundle\Event\PosIadeTamamlandiEvent;
 use LiveUX\PosBundle\Exception\PosConfigurationException;
@@ -48,7 +49,13 @@ final readonly class PosTransactionManager
         string $clientIp = '127.0.0.1',
     ): TransactionResult {
         $isFullReversal = $amountMinor === null || $amountMinor === $attempt->getToplamTutarKurus();
-        if ($isFullReversal && $attempt->getIadeEdilenTutarKurus() === 0 && $this->isSameSettlementDay($attempt)) {
+        // PayTR tekil Refund API kullandığı (Void/Cancel desteklemediği) için aynı gün bile doğrudan refund() çalıştırılır
+        if (
+            $isFullReversal
+            && $attempt->getSaglayici() !== PosProvider::PAYTR
+            && $attempt->getIadeEdilenTutarKurus() === 0
+            && $this->isSameSettlementDay($attempt)
+        ) {
             return $this->void($attempt, $reason, $clientIp);
         }
 

@@ -36,7 +36,7 @@ final readonly class PosIslemLogRepository
             ->from(PosIslemLog::class, 'l')
             ->where('l.odemeDenemeId = :denemeId')
             ->setParameter('denemeId', $odemeDenemeId)
-            ->orderBy('l.olusturulmaTarihi', 'ASC')
+            ->orderBy('l.olusturulmaTarihi', \SortDirection::Ascending)
             ->getQuery()
             ->getResult();
 
@@ -52,7 +52,7 @@ final readonly class PosIslemLogRepository
         $rows = $this->entityManager->createQueryBuilder()
             ->select('l')
             ->from(PosIslemLog::class, 'l')
-            ->orderBy('l.olusturulmaTarihi', 'DESC')
+            ->orderBy('l.olusturulmaTarihi', \SortDirection::Descending)
             ->setMaxResults(max(1, min(500, $limit)))
             ->getQuery()
             ->getResult();

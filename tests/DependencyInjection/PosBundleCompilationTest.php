@@ -11,7 +11,11 @@ use LiveUX\PosBundle\Gateway\MewsPos\MewsPosGatewayAdapter;
 use LiveUX\PosBundle\Gateway\MockPosGatewayAdapter;
 use LiveUX\PosBundle\PosBundle;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Definition\Builder\TreeBuilder;
+use Symfony\Component\Config\Definition\ConfigurationInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Extension\Extension;
+use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 
 final class PosBundleCompilationTest extends TestCase
@@ -39,6 +43,74 @@ final class PosBundleCompilationTest extends TestCase
         self::assertTrue($container->hasDefinition(IyzicoGatewayAdapter::class));
         self::assertTrue($container->hasDefinition(ParamPosGatewayAdapter::class));
         self::assertTrue($container->hasDefinition(MockPosGatewayAdapter::class));
+    }
+
+    public function testPrependDoctrineOmitsDeprecatedMappingAlias(): void
+    {
+        $bundle = new PosBundle();
+        $extension = $bundle->getContainerExtension();
+        self::assertInstanceOf(PrependExtensionInterface::class, $extension);
+
+        $container = new ContainerBuilder(new ParameterBag([
+            'kernel.debug' => false,
+            'kernel.environment' => 'test',
+            'kernel.build_dir' => sys_get_temp_dir(),
+            'kernel.cache_dir' => sys_get_temp_dir(),
+            'kernel.secret' => 'symfony-test-secret-anahtari-2026',
+            'kernel.project_dir' => \dirname(__DIR__, 2),
+            'kernel.bundles' => ['PosBundle' => PosBundle::class],
+        ]));
+        $container->registerExtension($this->dummyExtension('doctrine'));
+        $container->registerExtension($extension);
+
+        $extension->prepend($container);
+
+        $doctrineConfigs = $container->getExtensionConfig('doctrine');
+        self::assertNotEmpty($doctrineConfigs);
+        self::assertIsArray($doctrineConfigs[0]);
+        self::assertIsArray($doctrineConfigs[0]['orm'] ?? null);
+        self::assertIsArray($doctrineConfigs[0]['orm']['mappings'] ?? null);
+
+        $mapping = $doctrineConfigs[0]['orm']['mappings']['LiveUXPosBundle'] ?? null;
+        self::assertIsArray($mapping);
+        self::assertSame('attribute', $mapping['type'] ?? null);
+        self::assertFalse($mapping['is_bundle'] ?? null);
+        self::assertSame('LiveUX\PosBundle\Entity', $mapping['prefix'] ?? null);
+        self::assertArrayNotHasKey('alias', $mapping);
+    }
+
+    private function dummyExtension(string $alias): Extension
+    {
+        return new class($alias) extends Extension {
+            public function __construct(private readonly string $alias)
+            {
+            }
+
+            /** @param array<mixed> $configs */
+            public function load(array $configs, ContainerBuilder $container): void
+            {
+            }
+
+            public function getAlias(): string
+            {
+                return $this->alias;
+            }
+
+            /** @param array<mixed> $config */
+            public function getConfiguration(array $config, ContainerBuilder $container): ConfigurationInterface
+            {
+                return new class($this->alias) implements ConfigurationInterface {
+                    public function __construct(private readonly string $name)
+                    {
+                    }
+
+                    public function getConfigTreeBuilder(): TreeBuilder
+                    {
+                        return new TreeBuilder($this->name);
+                    }
+                };
+            }
+        };
     }
 
     /**

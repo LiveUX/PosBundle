@@ -52,9 +52,13 @@ final readonly class PosTaksitAdminController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $this->taksitRepository->save($yeniOran);
+            try {
+                $this->taksitRepository->save($yeniOran);
 
-            return new RedirectResponse($this->urlGenerator->generate('liveux_pos_admin_taksitler', ['id' => $id]));
+                return new RedirectResponse($this->urlGenerator->generate('liveux_pos_admin_taksitler', ['id' => $id]));
+            } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException) {
+                $form->get('taksitSayisi')->addError(new \Symfony\Component\Form\FormError('Bu POS hesabı için aynı taksit sayısı ve ticari kart kapsamında zaten bir kural mevcut.'));
+            }
         }
 
         return new Response($this->twig->render('@LiveUXPos/admin/taksitler.html.twig', [

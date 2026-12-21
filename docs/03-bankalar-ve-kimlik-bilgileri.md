@@ -69,10 +69,12 @@ Bankanızın gönderdiği e-posta veya paneldeki terimleri form alanlarına şu 
 > **VakıfBank PayFlex V4 Notu:** PayFlex V4 protokolü 3DS tamamlanırken kart verisini yeniden gerektirir. Paket bu veriyi asla veritabanına veya loglara yazmaz; `EphemeralCardVault` ile yalnızca uçucu önbellekte AES-256-GCM şifreli, 5 dakika ömürlü ve tek kullanımlık olarak tutar; ilk callback okumasında anında siler.
 
 ### 6. Kuveyt Türk (`kuveytturk`) ve Vakıf Katılım (`vakifkatilim`)
-- **merchantId:** Mağaza Numarası (`MerchantId`)
+- **merchantId:** Mağaza Numarası (`MerchantId`, 15 haneli Üye İş Yeri No değil kısa Mağaza No kullanılır)
 - **terminalId:** Müşteri Numarası (`CustomerId`)
-- **username:** API Kullanıcı Adı (`UserName`)
-- **storeKey:** API Kullanıcı Şifresi (`Password` / `StoreKey`)
+- **username:** API Rolündeki Kullanıcı Adı (`UserName`, panel yöneticisi `VP...` değil POS panelinden oluşturulan API kullanıcısı)
+- **storeKey:** API Kullanıcısının Şifresi (`Password` / `StoreKey`)
+
+> **Kuveyt Türk TDV2.0.0 Notu:** `MewsPosGatewayAdapter`, Kuveyt Türk 3DS 2.0 için zorunlu olan `DeviceData` (`DeviceChannel=02`) ve `CardHolderData` (adres, e-posta, cep telefonu) düğümlerini `OrderContext` üzerinden otomatik üretir. Kimlik doğrulamasını kart çekmeden canlı test etmek için `php bin/console liveux:pos:test-connection <kod> --canli` komutunu çalıştırabilirsiniz.
 
 ### 7. QNB PayFor (`qnb_payfor`) ve DenizBank (`denizbank_intervpos`)
 - **merchantId:** Üye İşyeri No (`MbrId` içi `MerchantId` / `ShopCode`)

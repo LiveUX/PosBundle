@@ -30,17 +30,22 @@ final class IyzicoGatewayAdapter extends MewsPosGatewayAdapter
         $parts = preg_split('/\s+/', $fullName) ?: ['Müşteri', 'Kullanıcı'];
         $surname = count($parts) > 1 ? (string) array_pop($parts) : 'Kullanıcı';
         $name = implode(' ', $parts);
+        [$gsmCc, $gsmNumber] = $this->normalizeTurkishPhone($orderContext->customerPhone);
+
+        $city = $orderContext->customerCity !== null && trim($orderContext->customerCity) !== '' ? trim($orderContext->customerCity) : 'İstanbul';
+        $address = $orderContext->customerAddress !== null && trim($orderContext->customerAddress) !== '' ? trim($orderContext->customerAddress) : 'Türkiye';
+        $zipCode = $orderContext->customerZipCode !== null && trim($orderContext->customerZipCode) !== '' ? trim($orderContext->customerZipCode) : '34000';
 
         $items = [];
         $index = 1;
         foreach ($orderContext->basketItems as $item) {
-            $lineTotal = ($item['unitPriceMinor'] * max(1, $item['quantity'])) / 100;
+            $lineTotalMinor = $item['unitPriceMinor'] * max(1, $item['quantity']);
             $items[] = [
                 'id' => 'KALEM-' . $index++,
                 'name' => $item['name'],
                 'category1' => $item['category'] ?? 'Genel',
-                'itemType' => 'PHYSICAL',
-                'price' => number_format($lineTotal, 2, '.', ''),
+                'item_type' => 'PHYSICAL',
+                'price' => self::minorToFloat($lineTotalMinor),
             ];
         }
 
@@ -49,23 +54,35 @@ final class IyzicoGatewayAdapter extends MewsPosGatewayAdapter
                 'id' => 'SIPARIS-1',
                 'name' => 'Sipariş #' . $orderContext->orderReference,
                 'category1' => 'Genel',
-                'itemType' => 'PHYSICAL',
-                'price' => number_format($attempt->getToplamTutarKurus() / 100, 2, '.', ''),
+                'item_type' => 'PHYSICAL',
+                'price' => self::minorToFloat($attempt->getToplamTutarKurus()),
             ];
         }
+
+        $addressBlock = [
+            'contact_name' => $fullName,
+            'city' => $city,
+            'country' => 'Turkey',
+            'address' => $address,
+            'zip_code' => $zipCode,
+        ];
 
         $order['buyer'] = [
             'id' => 'BY-' . substr(hash('sha256', $orderContext->customerEmail ?? $orderContext->orderReference), 0, 12),
             'name' => $name,
             'surname' => $surname,
+            'identity_number' => $orderContext->customerIdentityNumber ?? '11111111111',
             'email' => $orderContext->customerEmail ?? 'musteri@ornek.local',
-            'identityNumber' => '11111111111',
-            'registrationAddress' => $orderContext->customerAddress ?? 'Türkiye',
-            'ip' => $this->normalizeIpv4($orderContext->customerIp ?? $attempt->getMusteriIp()),
-            'city' => 'İstanbul',
+            'gsm_number' => '+' . $gsmCc . $gsmNumber,
+            'registration_address' => $address,
+            'city' => $city,
             'country' => 'Turkey',
+            'zip_code' => $zipCode,
+            'ip' => $this->normalizeIpv4($orderContext->customerIp ?? $attempt->getMusteriIp()),
         ];
-        $order['basketItems'] = $items;
+        $order['billing_address'] = $addressBlock;
+        $order['shipping_address'] = $addressBlock;
+        $order['basket_items'] = $items;
 
         return $order;
     }

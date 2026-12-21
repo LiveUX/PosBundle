@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LiveUX\PosBundle\Service;
 
+use LiveUX\PosBundle\Contract\OrderPayableCheckerInterface;
 use LiveUX\PosBundle\Contract\PosAccountProviderInterface;
 use LiveUX\PosBundle\Entity\OdemeDeneme;
 use LiveUX\PosBundle\Enum\PaymentAttemptStatus;
@@ -49,6 +50,7 @@ final readonly class PaymentOrchestrator
         private ?EphemeralCardVault $ephemeralCardVault = null,
         private ?ClockInterface $clock = null,
         private int $attemptTtlSeconds = 900,
+        private ?OrderPayableCheckerInterface $orderPayableChecker = null,
     ) {
     }
 
@@ -249,6 +251,32 @@ final readonly class PaymentOrchestrator
             throw new PosSecurityException('Ödeme denemesi bulunamadı veya geçersiz işlem anahtarı.');
         }
 
+        $orderRefBase = str_ends_with($attempt->getSiparisReferansi(), ':KAPORA')
+            ? substr($attempt->getSiparisReferansi(), 0, -7)
+            : $attempt->getSiparisReferansi();
+        $orderLock = $this->lockFactory?->createLock('liveux_pos_order_' . hash('sha256', $orderRefBase), 30.0);
+        if ($orderLock !== null && !$orderLock->acquire(true)) {
+            throw new PosSecurityException('Sipariş üzerinde eşzamanlı ödeme işlemi devam ediyor.');
+        }
+
+        try {
+            return $this->processOrderLockedCallback($attempt, $signature, $callbackPayload, $clientIp, $startedAt, $now);
+        } finally {
+            $orderLock?->release();
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $callbackPayload
+     */
+    private function processOrderLockedCallback(
+        OdemeDeneme $attempt,
+        string $signature,
+        array $callbackPayload,
+        ?string $clientIp,
+        int $startedAt,
+        \DateTimeImmutable $now,
+    ): CallbackHandlingResult {
         $signatureValid = $this->signatureService->verify(
             $signature,
             $attempt->getId(),
@@ -359,6 +387,68 @@ final readonly class PaymentOrchestrator
         $account = $this->accountProvider->getAccountByCode($attempt->getPosHesapKodu());
         if (!$account instanceof PosAccountConfig) {
             throw new PosConfigurationException(sprintf('"%s" kodlu POS hesabı bulunamadı.', $attempt->getPosHesapKodu()));
+        }
+
+        // PayTR asenkron webhook modelinde tarayıcı merchant_ok_url dönüşü boş GET ile gelebilir; gerçek webhook POST'unu bekle
+        if ($account->provider === \LiveUX\PosBundle\Enum\PosProvider::PAYTR && $callbackPayload === []) {
+            return new CallbackHandlingResult(
+                success: false,
+                idempotentReplay: true,
+                attempt: $attempt,
+                message: 'Ödeme bildirimi PayTR tarafından doğrulanıyor, lütfen bekleyiniz.',
+                redirectUrl: $attempt->getBasariliDonusUrl(),
+            );
+        }
+
+        // İki aşamalı MODEL_3D_SECURE ('3d') geçitlerde finansal çekim henüz yapılmamıştır;
+        // müşteri banka ekranındayken sipariş iptal edildiyse veya kardeş deneme tamamlandıysa çekim öncesi durdur.
+        if (
+            $attempt->getBankaOdemeModeli() === '3d'
+            && (
+                $this->denemeRepository->hasCompletedAttemptForReference($attempt->getSiparisReferansi(), $attempt->getId())
+                || ($this->orderPayableChecker !== null && !$this->orderPayableChecker->isOrderStillPayable($attempt->getSiparisReferansi()))
+            )
+        ) {
+            $this->ephemeralCardVault?->purge($attempt->getId());
+            $iptalMesaji = 'Sipariş iptal edildiği veya ödemesi daha önce tamamlandığı için kartınızdan tahsilat yapılmadı.';
+            $attempt->basarisizOlarakIsaretle('ORDER_NO_LONGER_PAYABLE', $iptalMesaji, $now);
+            $this->denemeRepository->flush();
+
+            $abortedResult = new PosGatewayResult(
+                success: false,
+                responseCode: 'ORDER_NO_LONGER_PAYABLE',
+                errorCode: 'ORDER_NO_LONGER_PAYABLE',
+                message: $iptalMesaji,
+            );
+            $log = $this->auditLogger->log(
+                posHesapKodu: $attempt->getPosHesapKodu(),
+                saglayici: $attempt->getSaglayici(),
+                islemTuru: PosLogOperation::COMPLETE_3DS,
+                basarili: false,
+                odemeDenemeId: $attempt->getId(),
+                siparisReferansi: $attempt->getSiparisReferansi(),
+                tutarKurus: $attempt->getToplamTutarKurus(),
+                paraBirimi: $attempt->getParaBirimi(),
+                yanitKodu: 'ORDER_NO_LONGER_PAYABLE',
+                yanitMesaji: $iptalMesaji,
+                maskeliKartNo: $attempt->getMaskeliKartNo(),
+                istemciIp: $clientIp,
+                sureMs: self::elapsedMs($startedAt),
+            );
+            $this->eventDispatcher->dispatch(new PosOdemeBasarisizEvent(
+                odemeDeneme: $attempt,
+                sonuc: $abortedResult,
+                islemLog: $log,
+                hataMesaji: $iptalMesaji,
+            ));
+
+            return new CallbackHandlingResult(
+                success: false,
+                idempotentReplay: false,
+                attempt: $attempt,
+                message: $iptalMesaji,
+                redirectUrl: $attempt->getBasarisizDonusUrl(),
+            );
         }
 
         $adapter = $this->gatewayRegistry->getAdapter($account->provider);
@@ -494,5 +584,32 @@ final readonly class PaymentOrchestrator
     private static function elapsedMs(int $startedAtNs): int
     {
         return (int) round((hrtime(true) - $startedAtNs) / 1_000_000);
+    }
+
+    /**
+     * PayTR sunucudan-sunucuya asenkron bildirim (Bildirim URL) işleyicisi.
+     *
+     * @param array<string, mixed> $webhookPayload
+     */
+    public function handlePayTrWebhook(array $webhookPayload, string $clientIp = '127.0.0.1'): CallbackHandlingResult
+    {
+        $merchantOid = isset($webhookPayload['merchant_oid']) && is_scalar($webhookPayload['merchant_oid'])
+            ? trim((string) $webhookPayload['merchant_oid'])
+            : '';
+        if ($merchantOid === '') {
+            throw new PosSecurityException('PayTR bildiriminde merchant_oid eksik.');
+        }
+
+        $attempt = $this->denemeRepository->findByBankaSiparisNo($merchantOid);
+        if (!$attempt instanceof OdemeDeneme || $attempt->getSaglayici() !== \LiveUX\PosBundle\Enum\PosProvider::PAYTR) {
+            throw new PosSecurityException('PayTR bildirimine ait geçerli ödeme denemesi bulunamadı.');
+        }
+
+        return $this->handle3DsCallback(
+            attemptId: $attempt->getId(),
+            signature: $attempt->getCallbackImza(),
+            callbackPayload: $webhookPayload,
+            clientIp: $clientIp,
+        );
     }
 }

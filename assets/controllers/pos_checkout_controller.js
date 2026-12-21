@@ -489,7 +489,7 @@ export default class extends Controller {
             const bankForm = container.querySelector('form');
             if (bankForm) {
                 bankForm.target = '_top';
-                bankForm.submit();
+                HTMLFormElement.prototype.submit.call(bankForm);
             }
             return;
         }

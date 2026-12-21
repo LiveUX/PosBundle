@@ -285,7 +285,11 @@
 
 /* 3D Secure Shadcn Dialog Modal */
 .liveux-pos__dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
     width: min(560px, 94vw);
+    max-width: 94vw;
     max-height: 90vh;
     padding: 0;
     border: 1px solid var(--liveux-pos-border);

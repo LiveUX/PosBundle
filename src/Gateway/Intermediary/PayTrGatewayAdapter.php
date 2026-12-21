@@ -25,28 +25,34 @@ final class PayTrGatewayAdapter extends MewsPosGatewayAdapter
         string $callbackUrl,
     ): array {
         $order = parent::buildPaymentOrder($attempt, $orderContext, $callbackUrl);
+        [, $gsmNumber] = $this->normalizeTurkishPhone($orderContext->customerPhone);
 
-        $basket = [];
+        $basketItems = [];
         foreach ($orderContext->basketItems as $item) {
-            $basket[] = [
-                $item['name'],
-                number_format($item['unitPriceMinor'] / 100, 2, '.', ''),
-                max(1, $item['quantity']),
+            $basketItems[] = [
+                'name' => $item['name'],
+                'price' => self::minorToFloat($item['unitPriceMinor']),
+                'item_count' => max(1, $item['quantity']),
             ];
         }
 
-        if ($basket === []) {
-            $basket[] = [
-                'Sipariş #' . $orderContext->orderReference,
-                number_format($attempt->getToplamTutarKurus() / 100, 2, '.', ''),
-                1,
+        if ($basketItems === []) {
+            $basketItems[] = [
+                'name' => 'Sipariş #' . $orderContext->orderReference,
+                'price' => self::minorToFloat($attempt->getToplamTutarKurus()),
+                'item_count' => 1,
             ];
         }
 
-        $order['user_name'] = $orderContext->customerName ?? 'Müşteri';
-        $order['user_address'] = $orderContext->customerAddress ?? 'Türkiye';
-        $order['user_phone'] = $orderContext->customerPhone ?? '05000000000';
-        $order['basket'] = $basket;
+        $order['buyer'] = [
+            'name' => $orderContext->customerName ?? 'Müşteri',
+            'email' => $orderContext->customerEmail ?? 'musteri@ornek.local',
+            'gsm_number' => '0' . $gsmNumber,
+        ];
+        $order['billing_address'] = [
+            'address' => $orderContext->customerAddress ?? 'Türkiye',
+        ];
+        $order['basket_items'] = $basketItems;
 
         return $order;
     }

@@ -92,6 +92,11 @@ class MewsPosGatewayAdapter implements PosGatewayAdapterInterface
         }
 
         if (is_string($rawFormData)) {
+            $xmlError = $this->extractXmlErrorMessage($rawFormData);
+            if ($xmlError !== null) {
+                throw new PosGatewayException(sprintf('Banka 3D Secure başlatma isteğini reddetti (%s): %s', $account->provider->label(), $xmlError['message']), $xmlError['code'], $account->provider->value);
+            }
+
             return new ThreeDsFormData(
                 attemptToken: $attempt->getId(),
                 resolvedMode: $attempt->getUcDsModu(),
@@ -285,7 +290,14 @@ class MewsPosGatewayAdapter implements PosGatewayAdapterInterface
         OrderContext $orderContext,
         string $callbackUrl,
     ): array {
-        return [
+        $email = $orderContext->customerEmail !== null && trim($orderContext->customerEmail) !== ''
+            ? trim($orderContext->customerEmail)
+            : 'musteri@ornek.local';
+        $customerName = $orderContext->customerName !== null && trim($orderContext->customerName) !== ''
+            ? trim($orderContext->customerName)
+            : 'Müşteri';
+
+        $order = [
             'id' => $attempt->getBankaSiparisNo(),
             'amount' => self::minorToFloat($attempt->getToplamTutarKurus()),
             'currency' => $attempt->getParaBirimi()->value,
@@ -293,10 +305,30 @@ class MewsPosGatewayAdapter implements PosGatewayAdapterInterface
             'success_url' => $callbackUrl,
             'fail_url' => $callbackUrl,
             'ip' => $this->normalizeIpv4($orderContext->customerIp ?? $attempt->getMusteriIp()),
-            'email' => $orderContext->customerEmail ?? 'musteri@ornek.local',
-            'name' => $orderContext->customerName ?? 'Müşteri',
+            'email' => $email,
+            'name' => $customerName,
             'lang' => PosInterface::LANG_TR,
         ];
+
+        // Kuveyt Türk TDV2.0.0 3DS2 zorunlu cihaz ve kart sahibi adres/telefon verileri
+        if ($attempt->getSaglayici() === PosProvider::KUVEYTTURK) {
+            [$gsmCc, $gsmNumber] = $this->normalizeTurkishPhone($orderContext->customerPhone);
+            $order['payment_channel'] = '02';
+            $order['buyer'] = [
+                'email' => $email,
+                'gsm_number_cc' => $gsmCc,
+                'gsm_number' => $gsmNumber,
+            ];
+            $order['billing_address'] = [
+                'city' => $orderContext->customerCity !== null && trim($orderContext->customerCity) !== '' ? trim($orderContext->customerCity) : 'İstanbul',
+                'country' => $orderContext->customerCountryNumeric !== '' ? $orderContext->customerCountryNumeric : '792',
+                'address' => $orderContext->customerAddress !== null && trim($orderContext->customerAddress) !== '' ? trim($orderContext->customerAddress) : 'Türkiye',
+                'zip_code' => $orderContext->customerZipCode !== null && trim($orderContext->customerZipCode) !== '' ? trim($orderContext->customerZipCode) : '34000',
+                'state' => $orderContext->customerState !== null && trim($orderContext->customerState) !== '' ? trim($orderContext->customerState) : '34',
+            ];
+        }
+
+        return $order;
     }
 
     /**
@@ -393,5 +425,65 @@ class MewsPosGatewayAdapter implements PosGatewayAdapterInterface
     protected static function minorToFloat(int $minorUnits): float
     {
         return round($minorUnits / 100, 2);
+    }
+
+    /**
+     * @return array{0: string, 1: string} [ülke kodu, 10 haneli abone numarası]
+     */
+    protected function normalizeTurkishPhone(?string $rawPhone): array
+    {
+        $digits = preg_replace('/\D+/', '', $rawPhone ?? '') ?? '';
+        if (str_starts_with($digits, '0090')) {
+            $digits = substr($digits, 4);
+        } elseif (str_starts_with($digits, '90') && strlen($digits) >= 12) {
+            $digits = substr($digits, 2);
+        } elseif (str_starts_with($digits, '0') && strlen($digits) === 11) {
+            $digits = substr($digits, 1);
+        }
+
+        if (strlen($digits) !== 10) {
+            return ['90', '5000000000'];
+        }
+
+        return ['90', $digits];
+    }
+
+    /**
+     * Banka HTML 3D formu yerine doğrudan XML hata yanıtı döndüyse hata kodunu ve mesajını ayıklar.
+     *
+     * @return array{code: ?string, message: string}|null
+     */
+    protected function extractXmlErrorMessage(string $rawBody): ?array
+    {
+        $trimmed = ltrim($rawBody);
+        if (stripos($trimmed, '<form') !== false || stripos($trimmed, '<!doctype html') !== false || stripos($trimmed, '<html') !== false) {
+            return null;
+        }
+
+        if (!str_starts_with($trimmed, '<')) {
+            return null;
+        }
+
+        $prev = libxml_use_internal_errors(true);
+        try {
+            $xml = simplexml_load_string($trimmed);
+            if ($xml === false) {
+                return null;
+            }
+
+            $code = trim((string) ($xml->ResponseCode ?? $xml->ErrorCode ?? ''));
+            $message = trim((string) ($xml->ResponseMessage ?? $xml->ErrorMessage ?? ''));
+            if ($message === '' && $code === '') {
+                return null;
+            }
+
+            return [
+                'code' => $code !== '' ? $code : null,
+                'message' => $message !== '' ? $message : ('Banka hata kodu: ' . $code),
+            ];
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($prev);
+        }
     }
 }
