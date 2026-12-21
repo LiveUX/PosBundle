@@ -32,8 +32,8 @@ final readonly class PosTaksitOranRepository
             ->andWhere('t.aktif = :aktif')
             ->setParameter('kod', strtolower(trim($posHesapKodu)))
             ->setParameter('aktif', true)
-            ->orderBy('t.taksitSayisi', \SortDirection::Ascending)
-            ->addOrderBy('t.sadeceTicari', \SortDirection::Descending)
+            ->orderBy('t.taksitSayisi', 'ASC')
+            ->addOrderBy('t.sadeceTicari', 'DESC')
             ->getQuery()
             ->getResult();
 
@@ -51,8 +51,8 @@ final readonly class PosTaksitOranRepository
             ->from(PosTaksitOran::class, 't')
             ->where('t.posHesap = :hesap')
             ->setParameter('hesap', $hesap)
-            ->orderBy('t.taksitSayisi', \SortDirection::Ascending)
-            ->addOrderBy('t.sadeceTicari', \SortDirection::Ascending)
+            ->orderBy('t.taksitSayisi', 'ASC')
+            ->addOrderBy('t.sadeceTicari', 'ASC')
             ->getQuery()
             ->getResult();
 

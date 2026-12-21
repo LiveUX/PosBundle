@@ -91,7 +91,7 @@ class PosHesap
      * @var Collection<int, PosTaksitOran>
      */
     #[ORM\OneToMany(targetEntity: PosTaksitOran::class, mappedBy: 'posHesap', cascade: ['persist', 'remove'], orphanRemoval: true)]
-    #[ORM\OrderBy(['taksitSayisi' => \SortDirection::Ascending])]
+    #[ORM\OrderBy(['taksitSayisi' => 'ASC'])]
     private Collection $taksitOranlari;
 
     #[ORM\Column(name: 'olusturulma_tarihi', type: Types::DATETIME_IMMUTABLE)]

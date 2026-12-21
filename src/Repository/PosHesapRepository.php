@@ -26,8 +26,8 @@ final readonly class PosHesapRepository
         $result = $this->entityManager->createQueryBuilder()
             ->select('h')
             ->from(PosHesap::class, 'h')
-            ->orderBy('h.oncelik', \SortDirection::Descending)
-            ->addOrderBy('h.ad', \SortDirection::Ascending)
+            ->orderBy('h.oncelik', 'DESC')
+            ->addOrderBy('h.ad', 'ASC')
             ->getQuery()
             ->getResult();
 
@@ -45,8 +45,8 @@ final readonly class PosHesapRepository
             ->from(PosHesap::class, 'h')
             ->where('h.aktif = :aktif')
             ->setParameter('aktif', true)
-            ->orderBy('h.oncelik', \SortDirection::Descending)
-            ->addOrderBy('h.id', \SortDirection::Ascending)
+            ->orderBy('h.oncelik', 'DESC')
+            ->addOrderBy('h.id', 'ASC')
             ->getQuery()
             ->getResult();
 

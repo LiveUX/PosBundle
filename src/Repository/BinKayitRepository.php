@@ -40,7 +40,7 @@ final readonly class BinKayitRepository
             ->from(BinKayit::class, 'b')
             ->where('b.bin IN (:candidates)')
             ->setParameter('candidates', array_values(array_unique($candidates)))
-            ->orderBy('b.binUzunlugu', \SortDirection::Descending)
+            ->orderBy('b.binUzunlugu', 'DESC')
             ->setMaxResults(1)
             ->getQuery()
             ->getResult();

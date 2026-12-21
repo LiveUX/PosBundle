@@ -46,7 +46,7 @@ final readonly class OdemeDenemeRepository
             ->from(OdemeDeneme::class, 'd')
             ->where('d.siparisReferansi = :ref')
             ->setParameter('ref', $temiz)
-            ->orderBy('d.id', \SortDirection::Descending)
+            ->orderBy('d.id', 'DESC')
             ->getQuery()
             ->getResult();
 
@@ -79,7 +79,7 @@ final readonly class OdemeDenemeRepository
         $rows = $this->entityManager->createQueryBuilder()
             ->select('d')
             ->from(OdemeDeneme::class, 'd')
-            ->orderBy('d.olusturulmaTarihi', \SortDirection::Descending)
+            ->orderBy('d.olusturulmaTarihi', 'DESC')
             ->setMaxResults(max(1, min(200, $limit)))
             ->getQuery()
             ->getResult();
@@ -100,7 +100,7 @@ final readonly class OdemeDenemeRepository
             ->andWhere('d.sonGecerlilikTarihi < :simdi')
             ->setParameter('durumlar', [PaymentAttemptStatus::INITIATED, PaymentAttemptStatus::PENDING_3DS])
             ->setParameter('simdi', $now)
-            ->orderBy('d.sonGecerlilikTarihi', \SortDirection::Ascending)
+            ->orderBy('d.sonGecerlilikTarihi', 'ASC')
             ->setMaxResults(max(1, $limit))
             ->getQuery()
             ->getResult();
