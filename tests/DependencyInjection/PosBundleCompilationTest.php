@@ -65,18 +65,33 @@ final class PosBundleCompilationTest extends TestCase
 
         $extension->prepend($container);
 
-        $doctrineConfigs = $container->getExtensionConfig('doctrine');
-        self::assertNotEmpty($doctrineConfigs);
-        self::assertIsArray($doctrineConfigs[0]);
-        self::assertIsArray($doctrineConfigs[0]['orm'] ?? null);
-        self::assertIsArray($doctrineConfigs[0]['orm']['mappings'] ?? null);
-
-        $mapping = $doctrineConfigs[0]['orm']['mappings']['LiveUXPosBundle'] ?? null;
-        self::assertIsArray($mapping);
+        $mapping = self::extractMapping($container->getExtensionConfig('doctrine'), 'LiveUXPosBundle');
         self::assertSame('attribute', $mapping['type'] ?? null);
         self::assertFalse($mapping['is_bundle'] ?? null);
         self::assertSame('LiveUX\PosBundle\Entity', $mapping['prefix'] ?? null);
         self::assertArrayNotHasKey('alias', $mapping);
+    }
+
+    /**
+     * Symfony 7.4 ve 8.2 getExtensionConfig() dönüş tipi farkları için PHPStan Seviye 10 güvenli okuyucu.
+     *
+     * @param array<mixed> $extensionConfigs
+     *
+     * @return array<mixed>
+     */
+    private static function extractMapping(array $extensionConfigs, string $name): array
+    {
+        self::assertNotEmpty($extensionConfigs);
+        $first = $extensionConfigs[0] ?? null;
+        self::assertIsArray($first);
+        $orm = $first['orm'] ?? null;
+        self::assertIsArray($orm);
+        $mappings = $orm['mappings'] ?? null;
+        self::assertIsArray($mappings);
+        $mapping = $mappings[$name] ?? null;
+        self::assertIsArray($mapping);
+
+        return $mapping;
     }
 
     private function dummyExtension(string $alias): Extension
