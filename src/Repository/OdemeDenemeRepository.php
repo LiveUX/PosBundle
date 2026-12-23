@@ -7,6 +7,7 @@ namespace LiveUX\PosBundle\Repository;
 use Doctrine\ORM\EntityManagerInterface;
 use LiveUX\PosBundle\Entity\OdemeDeneme;
 use LiveUX\PosBundle\Enum\PaymentAttemptStatus;
+use SortDirection;
 
 /**
  * Ödeme denemeleri veritabanı erişim katmanı.
@@ -46,7 +47,7 @@ final readonly class OdemeDenemeRepository
             ->from(OdemeDeneme::class, 'd')
             ->where('d.siparisReferansi = :ref')
             ->setParameter('ref', $temiz)
-            ->orderBy('d.id', 'DESC')
+            ->orderBy('d.id', SortDirection::Descending)
             ->getQuery()
             ->getResult();
 
@@ -79,7 +80,7 @@ final readonly class OdemeDenemeRepository
         $rows = $this->entityManager->createQueryBuilder()
             ->select('d')
             ->from(OdemeDeneme::class, 'd')
-            ->orderBy('d.olusturulmaTarihi', 'DESC')
+            ->orderBy('d.olusturulmaTarihi', SortDirection::Descending)
             ->setMaxResults(max(1, min(200, $limit)))
             ->getQuery()
             ->getResult();
@@ -100,7 +101,7 @@ final readonly class OdemeDenemeRepository
             ->andWhere('d.sonGecerlilikTarihi < :simdi')
             ->setParameter('durumlar', [PaymentAttemptStatus::INITIATED, PaymentAttemptStatus::PENDING_3DS])
             ->setParameter('simdi', $now)
-            ->orderBy('d.sonGecerlilikTarihi', 'ASC')
+            ->orderBy('d.sonGecerlilikTarihi', SortDirection::Ascending)
             ->setMaxResults(max(1, $limit))
             ->getQuery()
             ->getResult();

@@ -6,6 +6,7 @@ namespace LiveUX\PosBundle\Repository;
 
 use Doctrine\ORM\EntityManagerInterface;
 use LiveUX\PosBundle\Entity\BinKayit;
+use SortDirection;
 
 /**
  * Yerel 6 ve 8 haneli BIN tablosu veritabanı erişim katmanı.
@@ -40,7 +41,7 @@ final readonly class BinKayitRepository
             ->from(BinKayit::class, 'b')
             ->where('b.bin IN (:candidates)')
             ->setParameter('candidates', array_values(array_unique($candidates)))
-            ->orderBy('b.binUzunlugu', 'DESC')
+            ->orderBy('b.binUzunlugu', SortDirection::Descending)
             ->setMaxResults(1)
             ->getQuery()
             ->getResult();

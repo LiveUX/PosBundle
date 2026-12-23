@@ -6,6 +6,7 @@ namespace LiveUX\PosBundle\Repository;
 
 use Doctrine\ORM\EntityManagerInterface;
 use LiveUX\PosBundle\Entity\PosHesap;
+use SortDirection;
 
 /**
  * POS hesapları veritabanı erişim katmanı.
@@ -26,8 +27,8 @@ final readonly class PosHesapRepository
         $result = $this->entityManager->createQueryBuilder()
             ->select('h')
             ->from(PosHesap::class, 'h')
-            ->orderBy('h.oncelik', 'DESC')
-            ->addOrderBy('h.ad', 'ASC')
+            ->orderBy('h.oncelik', SortDirection::Descending)
+            ->addOrderBy('h.ad', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
 
@@ -45,8 +46,8 @@ final readonly class PosHesapRepository
             ->from(PosHesap::class, 'h')
             ->where('h.aktif = :aktif')
             ->setParameter('aktif', true)
-            ->orderBy('h.oncelik', 'DESC')
-            ->addOrderBy('h.id', 'ASC')
+            ->orderBy('h.oncelik', SortDirection::Descending)
+            ->addOrderBy('h.id', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
 

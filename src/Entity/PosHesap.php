@@ -12,6 +12,7 @@ use LiveUX\PosBundle\Enum\CardFamily;
 use LiveUX\PosBundle\Enum\PosEnvironment;
 use LiveUX\PosBundle\Enum\PosProvider;
 use LiveUX\PosBundle\Enum\ThreeDsMode;
+use SortDirection;
 
 /**
  * Admin panelinden yönetilebilen banka veya opsiyonel aracı Sanal POS hesabı.
@@ -91,7 +92,7 @@ class PosHesap
      * @var Collection<int, PosTaksitOran>
      */
     #[ORM\OneToMany(targetEntity: PosTaksitOran::class, mappedBy: 'posHesap', cascade: ['persist', 'remove'], orphanRemoval: true)]
-    #[ORM\OrderBy(['taksitSayisi' => 'ASC'])]
+    #[ORM\OrderBy(['taksitSayisi' => SortDirection::Ascending])]
     private Collection $taksitOranlari;
 
     #[ORM\Column(name: 'olusturulma_tarihi', type: Types::DATETIME_IMMUTABLE)]

@@ -7,6 +7,7 @@ namespace LiveUX\PosBundle\Repository;
 use Doctrine\ORM\EntityManagerInterface;
 use LiveUX\PosBundle\Entity\PosHesap;
 use LiveUX\PosBundle\Entity\PosTaksitOran;
+use SortDirection;
 
 /**
  * POS taksit oranları veritabanı erişim katmanı.
@@ -32,8 +33,8 @@ final readonly class PosTaksitOranRepository
             ->andWhere('t.aktif = :aktif')
             ->setParameter('kod', strtolower(trim($posHesapKodu)))
             ->setParameter('aktif', true)
-            ->orderBy('t.taksitSayisi', 'ASC')
-            ->addOrderBy('t.sadeceTicari', 'DESC')
+            ->orderBy('t.taksitSayisi', SortDirection::Ascending)
+            ->addOrderBy('t.sadeceTicari', SortDirection::Descending)
             ->getQuery()
             ->getResult();
 
@@ -51,8 +52,8 @@ final readonly class PosTaksitOranRepository
             ->from(PosTaksitOran::class, 't')
             ->where('t.posHesap = :hesap')
             ->setParameter('hesap', $hesap)
-            ->orderBy('t.taksitSayisi', 'ASC')
-            ->addOrderBy('t.sadeceTicari', 'ASC')
+            ->orderBy('t.taksitSayisi', SortDirection::Ascending)
+            ->addOrderBy('t.sadeceTicari', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
 
